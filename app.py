@@ -32,6 +32,12 @@ ticket_type = st.radio(
 )
 st.write("Ticket Type Selected: ", ticket_type)
 
+nationality=st.radio(
+    label="Local or foreigner",
+    options=["Local","Foreigner"]
+)
+st.write("Nationality:",nationality)
+
 
 ## Calculation -------------------------------------------------------------------------
 ## Shows you the code to 
@@ -47,12 +53,22 @@ if st.button("Get Total"):
     children = st.session_state.children
     rental = st.session_state.rental
 
+    adults_price, children_price = mylibrary.calculate_total(adults, children)
+
     if ticket_type == "Peak":
         st.write("You have selected Peak Ticket. A surcharge of 30% will be applied.")
-        adults_price, children_price = mylibrary.get_peak_prices(adults, children)
+        adults_price, children_price = mylibrary.get_peak_prices(adults_price, children_price)
+
     else:
         st.write("You have selected Off-Peak Ticket. No surcharge will be applied.")
-        adults_price, children_price = mylibrary.calculate_total(adults, children)
+
+    if nationality == "Local":
+        st.write("You are a local.There will be no change in prices.")
+
+    elif nationality == "Foreigner":
+        st.write("You are a foreigner. You will be charged double the local price for adults and 1.5x for children")
+        adults_price, children_price = mylibrary.foreigner(adults_price, children_price)
+
 
     guides_cost = mylibrary.audio_guides(rental)
     total_price = adults_price + children_price + guides_cost
@@ -63,8 +79,10 @@ if st.button("Get Total"):
         "ticket_type": ticket_type,
         "audio_guides cost": guides_cost,
         "Total you have to pay": total_price,
+        "Nationality":nationality,
     }
 
     st.table(data)
 else:
     st.write("Please Key In The Quantity")
+
