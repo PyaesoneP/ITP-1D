@@ -32,11 +32,12 @@ ticket_type = st.radio(
 )
 st.write("Ticket Type Selected: ", ticket_type)
 
-foreigner_or_local=st.radio(
-    label= "Nationality",
-    options = ["Local", "Foreigner"]
+nationality=st.radio(
+    label="Local or foreigner",
+    options=["Local","Foreigner"]
 )
-st.write("Nationality: ",foreigner_or_local)
+st.write("Nationality:",nationality)
+
 
 ## Calculation -------------------------------------------------------------------------
 ## Shows you the code to 
@@ -52,32 +53,36 @@ if st.button("Get Total"):
     children = st.session_state.children
     rental = st.session_state.rental
 
+    adults_price, children_price = mylibrary.calculate_total(adults, children)
+
     if ticket_type == "Peak":
         st.write("You have selected Peak Ticket. A surcharge of 30% will be applied.")
-        adults_price, children_price = mylibrary.get_peak_prices(adults, children)
+        adults_price, children_price = mylibrary.get_peak_prices(adults_price, children_price)
+
     else:
         st.write("You have selected Off-Peak Ticket. No surcharge will be applied.")
-        adults_price, children_price = mylibrary.calculate_total(adults, children)
 
-    if foreigner_or_local == "Local":
-        final_adults_price=adults_price
-        final_children_price=children_price
+    if nationality == "Local":
+        st.write("You are a local.There will be no change in prices.")
 
-    elif foreigner_or_local == "Foreigner":
-        final_adults_price=adults_price*2
-        final_children_price=children_price*1.5
+    elif nationality == "Foreigner":
+        st.write("You are a foreigner. You will be charged double the local price for adults and 1.5x for children")
+        adults_price, children_price = mylibrary.foreigner(adults_price, children_price)
+
 
     guides_cost = mylibrary.audio_guides(rental)
-    total_price = final_adults_price + final_children_price + guides_cost
+    total_price = adults_price + children_price + guides_cost
 
     data = {
-        "Total Price for Adults": final_adults_price,
-        "Total Price for Children": final_children_price,
+        "Total Price for Adults": adults_price,
+        "Total Price for Children": children_price,
         "ticket_type": ticket_type,
         "audio_guides cost": guides_cost,
         "Total you have to pay": total_price,
+        "Nationality":nationality,
     }
 
     st.table(data)
 else:
     st.write("Please Key In The Quantity")
+
